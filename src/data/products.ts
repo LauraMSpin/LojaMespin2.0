@@ -35,15 +35,6 @@ const AROMAS_VELAS_NATAL = [
   "Aconchego do Noel"
 ];
 
-const ANIMAIS = [
-  "Elefante",
-  "Leão",
-  "Girafa",
-  "Lulu da Pomerânia",
-  "Shih Tzu",
-  "Ovelha"
-];
-
 export const PRODUCTS: Product[] = [
   {
     id: "vela-aromatica",
@@ -110,20 +101,6 @@ export const PRODUCTS: Product[] = [
     featured: true,
     isChristmas: false,
     sortOrder: 5
-  },
-  {
-    id: "pets-aromáticos",
-    name: "Pets Aromáticos",
-    category: "velas",
-    description: "Pets aromáticos de Menta & Flor de Lótus para decorar e perfumar o ambiente.",
-    price: 18,
-    aromas: ANIMAIS,
-    image: "assets/products/produto-006.jpg",
-    gallery: ["assets/products/produto-006-2.jpg"],
-    available: true,
-    featured: true,
-    isChristmas: false,
-    sortOrder: 6
   },
   {
     id: "cartao-postal",

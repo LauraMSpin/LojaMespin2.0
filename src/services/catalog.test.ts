@@ -8,7 +8,7 @@ const base = { description: "", image: "", aromas: [], available: true, featured
 
 // Catálogo fixo de teste: independe das edições feitas em src/data/products.ts
 const PRODUCTS: Product[] = [
-  ...REAL_PRODUCTS.filter((p) => ["vela-aromatica", "kit-vela-dupla", "pets-aromáticos"].includes(p.id)),
+  ...REAL_PRODUCTS.filter((p) => ["vela-aromatica", "kit-vela-dupla"].includes(p.id)),
   { ...base, id: "difusor-a", name: "Difusor A", category: "difusores", price: 149.9, sortOrder: 90 },
   { ...base, id: "difusor-b", name: "Difusor B", category: "difusores", price: 45, sortOrder: 91 },
   { ...base, id: "aromatizador-spray-citrico", name: "Aromatizador Spray Cítrico", category: "saches", price: 40, sortOrder: 92 },
