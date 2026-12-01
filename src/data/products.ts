@@ -179,7 +179,7 @@ export const PRODUCTS: Product[] = [
     name: "Vela Bubble",
     category: "velas",
     description: "Vela aromatizada em formato bubble.",
-    price: 39,
+    price: 48,
     aromas: [],
     image: "assets/products/produto-013.jpg",
     available: true,
