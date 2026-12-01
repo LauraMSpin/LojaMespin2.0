@@ -1,6 +1,7 @@
 import { Instagram, MessageCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import CustomProductCard from "../../components/CustomProductCard/CustomProductCard";
 import CategoryNavigation from "../../components/CategoryNavigation/CategoryNavigation";
 import Hero from "../../components/Hero/Hero";
 import MespitoFaq from "../../components/MespitoFaq/MespitoFaq";
@@ -10,6 +11,7 @@ import Reveal from "../../components/Reveal";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import { CATEGORIES, getCategory } from "../../data/categories";
 import { CUSTOM_PAGE } from "../../data/customPage";
+import { CUSTOM_PRODUCTS } from "../../data/customProducts";
 import { PRODUCTS } from "../../data/products";
 import { STORE_CONFIG } from "../../data/settings";
 import { DEFAULT_FILTERS, filterProducts } from "../../services/catalog";
@@ -32,10 +34,14 @@ export default function Home() {
   }, [location.state]);
 
   const filtering = query.trim() !== "" || category !== "";
+  const homeCustom = useMemo(
+    () => CUSTOM_PRODUCTS.filter((p) => p.showOnHome && p.available).sort((a, b) => a.sortOrder - b.sortOrder),
+    []
+  );
   const products = useMemo(() => {
     const result = filterProducts(PRODUCTS, { ...DEFAULT_FILTERS, query, category }, (id) => getCategory(id)?.name ?? "");
-    return filtering ? result : result.slice(0, STORE_CONFIG.featuredLimit);
-  }, [query, category, filtering]);
+    return filtering ? result : result.slice(0, Math.max(0, STORE_CONFIG.featuredLimit - homeCustom.length));
+  }, [query, category, filtering, homeCustom]);
 
   const getLink = (id: string) =>
     id === "" ? "/catalogo" : id === "natal" ? "/natal" : `/catalogo?categoria=${id}`;
@@ -67,6 +73,11 @@ export default function Home() {
 
         <ProductGrid
           products={products}
+          leading={
+            !filtering && homeCustom.length > 0
+              ? homeCustom.map((p) => <CustomProductCard key={p.id} product={p} />)
+              : undefined
+          }
           emptyMessage="Não encontramos produtos para essa busca."
           onClear={() => {
             setQuery("");

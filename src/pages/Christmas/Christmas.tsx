@@ -1,8 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import CustomProductCard from "../../components/CustomProductCard/CustomProductCard";
 import ProductGrid from "../../components/ProductGrid/ProductGrid";
 import { getCategory } from "../../data/categories";
+import { CUSTOM_PRODUCTS } from "../../data/customProducts";
 import { PRODUCTS } from "../../data/products";
 import { STORE_CONFIG } from "../../data/settings";
 import { DEFAULT_FILTERS, filterProducts, type SortOption } from "../../services/catalog";
@@ -21,6 +23,10 @@ export default function Christmas() {
         (id) => getCategory(id)?.name ?? ""
       ),
     [sort]
+  );
+
+  const christmasCustom = CUSTOM_PRODUCTS.filter((p) => p.isChristmas && p.available).sort(
+    (a, b) => a.sortOrder - b.sortOrder
   );
 
   if (!STORE_CONFIG.christmasPageEnabled) return <Navigate to="/" replace />;
@@ -60,7 +66,15 @@ export default function Christmas() {
             </select>
           </label>
         </div>
-        <ProductGrid products={products} emptyMessage="Em breve novidades natalinas por aqui." />
+        <ProductGrid
+          products={products}
+          emptyMessage="Em breve novidades natalinas por aqui."
+          leading={
+            christmasCustom.length > 0
+              ? christmasCustom.map((p) => <CustomProductCard key={p.id} product={p} />)
+              : undefined
+          }
+        />
       </section>
     </div>
   );

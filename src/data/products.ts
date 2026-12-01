@@ -217,21 +217,6 @@ export const PRODUCTS: Product[] = [
     sortOrder: 12
   },
   {
-    id: "kit-presente-noel-luxury",
-    name: "Kit Presente Noel Luxury",
-    category: "kits",
-    description: "Kit presente natalino para surpreender quem você ama. Contém uma vela aromática de 200g, uma árvore de natal aromática, um kit de fósforos e um abafador",
-    price: 150,
-        image: "assets/products/produto-015.jpg",
-    aromas: ["Golden Christmas"],
-    available: true,
-    featured: false,
-    isChristmas: true,
-    badge: "Natal",
-    sortOrder: 13
-  }
-  ,
-  {
     id: "difusor-elétrico",
     name: "Difusor Elétrico",
     category: "difusores",

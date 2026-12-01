@@ -162,9 +162,11 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
   },
   {
     id: "bandeja-natal-personalizada",
-    name: "Bandeja de Natal Personalizada",
+    name: "Kit Presente Noel Luxury",
     description:
-      "Monte sua bandeja de Natal: escolha até 2 itens natalinos e complete com fósforo e/ou abafador. O valor parte de R$ 20,00 e cada item adicionado soma ao total.",
+      "Kit presente natalino em bandeja para surpreender quem você ama: escolha até 2 itens natalinos e complete com fósforo e/ou abafador. O valor parte de R$ 20,00 e cada item adicionado soma ao total.",
+    showOnHome: true,
+    isChristmas: true,
     kind: "box",
     boxNoun: { singular: "bandeja", plural: "bandejas" },
     // Natal: produtos do catálogo com selo "Natal" (isChristmas: true), exceto kits.

@@ -189,6 +189,10 @@ export interface CustomProduct {
    * do catálogo (exceto kits) e dos personalizados unitários pode entrar.
    */
   boxGroups?: BoxGroup[];
+  /** Mostra o produto no topo do catálogo da página inicial. */
+  showOnHome?: boolean;
+  /** Mostra o produto no início da Coleção de Natal (página /natal). */
+  isChristmas?: boolean;
   featured: boolean;
   sortOrder: number;
 }

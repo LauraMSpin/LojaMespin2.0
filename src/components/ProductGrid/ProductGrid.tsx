@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Product } from "../../types";
 import ProductCard from "../ProductCard/ProductCard";
 import "./ProductGrid.css";
@@ -6,14 +7,17 @@ interface Props {
   products: Product[];
   emptyMessage?: string;
   onClear?: () => void;
+  /** Cards exibidos antes dos produtos (ex.: personalizados em destaque). */
+  leading?: ReactNode;
 }
 
 export default function ProductGrid({
   products,
   emptyMessage = "Nenhum produto encontrado.",
-  onClear
+  onClear,
+  leading
 }: Props) {
-  if (products.length === 0) {
+  if (products.length === 0 && !leading) {
     return (
       <div className="product-grid__empty" role="status">
         <p>{emptyMessage}</p>
@@ -28,6 +32,7 @@ export default function ProductGrid({
 
   return (
     <div className="product-grid">
+      {leading}
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
