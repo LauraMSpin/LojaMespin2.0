@@ -104,7 +104,7 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     minimumQuantity: 1,
     minimumScope: "perAroma",
     quantityStep: 1,
-    basePrice: 42,
+    basePrice: 48,
     discountTiers: [],
     options: UNIT_OPTIONS,
     featured: true,
@@ -161,6 +161,38 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     sortOrder: 6
   },
   {
+    // PENDENTE: fotos.
+    id: "bandeja-natal-personalizada",
+    name: "Bandeja de Natal Personalizada",
+    description:
+      "Monte sua bandeja de Natal: escolha até 2 itens natalinos e complete com fósforo e/ou abafador. O valor parte de R$ 20,00 e cada item adicionado soma ao total.",
+    kind: "box",
+    boxNoun: { singular: "bandeja", plural: "bandejas" },
+    // Natal: produtos do catálogo com selo "Natal" (isChristmas: true), exceto kits.
+    // Acessórios: cadastre o fósforo e o abafador em products.ts com estes ids.
+    boxGroups: [
+      { id: "natal", title: "Itens de Natal", match: { christmas: true }, min: 1, max: 2 },
+      { id: "acessorios", title: "Fósforo e abafador", match: { productIds: ["fosforo", "abafador"] }, min: 1 }
+    ],
+    available: true,
+    minimumQuantity: 1,
+    minimumScope: "total",
+    quantityStep: 1,
+    basePrice: 20,
+    priceFrom: true,
+    discountTiers: [],
+    options: {
+      aromas: [],
+      labelFields: ["message"],
+      packaging: true,
+      referenceImage: true,
+      notes: true
+    },
+    featured: true,
+    productionTime: "3 dias úteis",
+    sortOrder: 7
+  },
+  {
     id: "cerveja",
     name: "Cerveja Personalizada",
     description: "Cerveja com rótulo personalizado.",
@@ -175,6 +207,6 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     featured: true,
     image: "assets/personalizados/cerveja.jpg",
     productionTime: "7 dias úteis",
-    sortOrder: 7
+    sortOrder: 8
   }
 ];

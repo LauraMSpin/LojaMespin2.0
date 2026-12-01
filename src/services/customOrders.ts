@@ -2,6 +2,7 @@ import { CUSTOM_PRODUCTS, CUSTOM_RULES } from "../data/customProducts";
 import { PRODUCTS } from "../data/products";
 import { hasVariants } from "./cart";
 import type {
+  BoxGroup,
   BoxItem,
   CustomBoxItemDetail,
   CustomLabel,
@@ -100,9 +101,45 @@ export function activeTier(product: CustomProduct, quantity: number) {
 export interface BoxSource {
   source: "catalog" | "custom";
   refId: string;
+  /** Id do produto de origem (sem o tamanho). */
+  productId: string;
   name: string;
   priceCents: number | null;
   aromas: string[];
+  isChristmas: boolean;
+}
+
+/** "caixa"/"caixas" ou o nome configurado no produto (ex.: bandeja). */
+export function boxNoun(product: CustomProduct, quantity: number): string {
+  const noun = product.boxNoun ?? { singular: "caixa", plural: "caixas" };
+  return quantity === 1 ? noun.singular : noun.plural;
+}
+
+export interface BoxGroupSources {
+  group: BoxGroup | null;
+  sources: BoxSource[];
+}
+
+const matchesGroup = (group: BoxGroup, s: BoxSource) =>
+  (group.match.christmas === true && s.isChristmas) || (group.match.productIds ?? []).includes(s.productId);
+
+/**
+ * Itens permitidos no recipiente, separados por grupo. Sem `boxGroups`, devolve um único grupo
+ * (`group: null`) com todos os itens. Um item entra só no primeiro grupo que o aceita.
+ */
+export function groupBoxSources(product: CustomProduct, sources: BoxSource[]): BoxGroupSources[] {
+  const groups = product.boxGroups ?? [];
+  if (groups.length === 0) return [{ group: null, sources }];
+  const used = new Set<string>();
+  return groups.map((group) => {
+    const list = sources.filter((s) => {
+      const key = `${s.source}:${s.refId}`;
+      if (used.has(key) || !matchesGroup(group, s)) return false;
+      used.add(key);
+      return true;
+    });
+    return { group, sources: list };
+  });
 }
 
 /** Itens que podem entrar na caixa: catálogo (exceto kits) e personalizados unitários. */
@@ -119,17 +156,21 @@ export function getBoxSources(
         ? (p.variants ?? []).map((v) => ({
             source: "catalog" as const,
             refId: `${p.id}:${v.id}`,
+            productId: p.id,
             name: `${p.name} ${v.label}`,
             priceCents: toCents(v.price),
-            aromas: p.aromas
+            aromas: p.aromas,
+            isChristmas: p.isChristmas
           }))
         : [
             {
               source: "catalog" as const,
               refId: p.id,
+              productId: p.id,
               name: p.name,
               priceCents: p.price === null ? null : toCents(p.price),
-              aromas: p.aromas
+              aromas: p.aromas,
+              isChristmas: p.isChristmas
             }
           ]
     );
@@ -139,9 +180,11 @@ export function getBoxSources(
     .map((p) => ({
       source: "custom",
       refId: p.id,
+      productId: p.id,
       name: p.name,
       priceCents: p.basePrice === null ? null : toCents(p.basePrice),
-      aromas: p.options.aromas
+      aromas: p.options.aromas,
+      isChristmas: false
     }));
   return [...fromCatalog, ...fromCustom];
 }
@@ -157,8 +200,9 @@ export function computeCustomOrder(
   let itemsCents = 0;
 
   if (product.kind === "box") {
+    const allowed = groupBoxSources(product, sources).flatMap((g) => g.sources);
     for (const item of line.boxItems) {
-      const src = sources.find((s) => s.source === item.source && s.refId === item.refId);
+      const src = allowed.find((s) => s.source === item.source && s.refId === item.refId);
       if (!src) continue;
       boxItems.push({ name: src.name, aroma: item.aroma, quantity: item.quantity, priceCents: src.priceCents });
       if (src.priceCents === null) pendingItems.push(src.name);
@@ -241,7 +285,11 @@ export function customHasPending(details: CustomOrderDetail[]): boolean {
 }
 
 /** Regras de quantidade mínima, incremento e limite; devolve mensagens para o cliente. */
-export function validateCustomLine(line: CustomLine, product: CustomProduct): string[] {
+export function validateCustomLine(
+  line: CustomLine,
+  product: CustomProduct,
+  sources: BoxSource[] = getBoxSources()
+): string[] {
   const errors: string[] = [];
   const { minimumQuantity: min, quantityStep: step } = product;
   const max = CUSTOM_RULES.maxQuantity;
@@ -250,10 +298,28 @@ export function validateCustomLine(line: CustomLine, product: CustomProduct): st
 
   if (product.kind === "box") {
     const boxes = totalQuantity(line);
-    if (boxes < min) errors.push(`Quantidade mínima de caixas: ${min}.`);
+    if (boxes < min) errors.push(`Quantidade mínima de ${boxNoun(product, 2)}: ${min}.`);
     if (boxes > max) errors.push(`Quantidade máxima por encomenda: ${max}.`);
     if (!stepOk(boxes)) errors.push(`A quantidade deve aumentar de ${step} em ${step}.`);
-    if (line.boxItems.length === 0) errors.push("Escolha ao menos um item para a caixa.");
+    const groups = groupBoxSources(product, sources);
+    const qtyOf = (list: BoxSource[]) =>
+      line.boxItems
+        .filter((i) => list.some((s) => s.source === i.source && s.refId === i.refId))
+        .reduce((sum, i) => sum + i.quantity, 0);
+    if (qtyOf(groups.flatMap((g) => g.sources)) === 0) {
+      errors.push(`Escolha ao menos um item para a ${boxNoun(product, 1)}.`);
+    }
+    for (const { group, sources: list } of groups) {
+      if (!group) continue;
+      const qty = qtyOf(list);
+      const itens = (n: number) => `${n} ${n === 1 ? "item" : "itens"}`;
+      if (group.min && list.length > 0 && qty < group.min) {
+        errors.push(`${group.title}: escolha no mínimo ${itens(group.min)}.`);
+      }
+      if (group.max !== undefined && qty > group.max) {
+        errors.push(`${group.title}: máximo de ${itens(group.max)} por ${boxNoun(product, 1)}.`);
+      }
+    }
     return errors;
   }
 

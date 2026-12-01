@@ -181,8 +181,27 @@ export interface CustomProduct {
   };
   /** Ex.: "15 dias úteis". Vazio = "a confirmar pelo atendimento". */
   productionTime?: string;
+  /** Nome do recipiente montado (kind "box"). Padrão: caixa/caixas. */
+  boxNoun?: { singular: string; plural: string };
+  /**
+   * Restringe os itens que podem entrar no recipiente (kind "box"). Sem grupos, qualquer item
+   * do catálogo (exceto kits) e dos personalizados unitários pode entrar.
+   */
+  boxGroups?: BoxGroup[];
   featured: boolean;
   sortOrder: number;
+}
+
+/** Grupo de itens permitidos em um recipiente montado, com limites por recipiente. */
+export interface BoxGroup {
+  id: string;
+  title: string;
+  /** Item entra no grupo se for de Natal (selo "Natal" no catálogo) ou se o id estiver na lista. */
+  match: { christmas?: boolean; productIds?: string[] };
+  /** Mínimo de itens do grupo por recipiente (ignorado se o grupo não tiver itens disponíveis). */
+  min?: number;
+  /** Máximo de itens do grupo por recipiente. */
+  max?: number;
 }
 
 export type CustomLabel = Partial<Record<CustomLabelField, string>>;

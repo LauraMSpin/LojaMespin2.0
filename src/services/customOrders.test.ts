@@ -7,6 +7,7 @@ import {
   customTotalCents,
   discountFor,
   getBoxSources,
+  groupBoxSources,
   getCustomDetails,
   parseStoredCustomCart,
   validateCustomLine
@@ -162,6 +163,59 @@ describe("caixa personalizada", () => {
   it("não oferece kits nem personalizados do tipo caixa como item", () => {
     expect(sources.some((s) => s.refId === "caixa-personalizada")).toBe(false);
     expect(sources.some((s) => s.source === "catalog" && PRODUCTS.find((p) => p.id === s.refId)?.category === "kits")).toBe(false);
+  });
+});
+
+describe("bandeja de natal", () => {
+  const base = { description: "", image: "", aromas: [], available: true, featured: false, isChristmas: false, sortOrder: 99 };
+  const catalog: Product[] = [
+    ...PRODUCTS,
+    { ...base, id: "fosforo", name: "Fósforo", category: "velas", price: 10 },
+    { ...base, id: "abafador", name: "Abafador", category: "velas", price: 25 }
+  ];
+  const sources = getBoxSources(catalog);
+  const bandeja: CustomProduct = {
+    ...(CUSTOM_PRODUCTS.find((p) => p.id === "bandeja-natal-personalizada") as CustomProduct),
+    basePrice: 20
+  };
+  const natal = sources.filter((s) => s.isChristmas);
+  const line = (items: { refId: string; quantity: number }[]) =>
+    createCustomLine({
+      productId: bandeja.id,
+      units: [{ aroma: null, quantity: 1 }],
+      boxItems: items.map((i) => ({ source: "catalog" as const, refId: i.refId, aroma: null, quantity: i.quantity }))
+    });
+
+  it("oferece só itens de Natal (sem kits) e os acessórios", () => {
+    const [g1, g2] = groupBoxSources(bandeja, sources);
+    expect(g1.sources.length).toBeGreaterThan(0);
+    expect(g1.sources.every((s) => s.isChristmas)).toBe(true);
+    expect(g1.sources.some((s) => PRODUCTS.find((p) => p.id === s.productId)?.category === "kits")).toBe(false);
+    expect(g2.sources.map((s) => s.refId)).toEqual(["fosforo", "abafador"]);
+  });
+
+  it("aceita até 2 itens de Natal com fósforo e/ou abafador", () => {
+    const ok = line([{ refId: natal[0].refId, quantity: 2 }, { refId: "fosforo", quantity: 1 }, { refId: "abafador", quantity: 1 }]);
+    expect(validateCustomLine(ok, bandeja, sources)).toEqual([]);
+    expect(computeCustomOrder(ok, bandeja, sources).unitCents).toBe(2000 + 2 * natal[0].priceCents! + 1000 + 2500);
+  });
+
+  it("recusa mais de 2 itens de Natal e exige acessório", () => {
+    const bad = line([{ refId: natal[0].refId, quantity: 2 }, { refId: natal[1].refId, quantity: 1 }]);
+    expect(validateCustomLine(bad, bandeja, sources)).toEqual([
+      "Itens de Natal: máximo de 2 itens por bandeja.",
+      "Fósforo e abafador: escolha no mínimo 1 item."
+    ]);
+  });
+
+  it("ignora itens fora dos grupos", () => {
+    const d = computeCustomOrder(line([{ refId: "wax-melt", quantity: 1 }]), bandeja, sources);
+    expect(d.boxItems).toEqual([]);
+  });
+
+  it("sem fósforo/abafador cadastrados, não exige acessório", () => {
+    const only = getBoxSources(PRODUCTS);
+    expect(validateCustomLine(line([{ refId: natal[0].refId, quantity: 1 }]), bandeja, only)).toEqual([]);
   });
 });
 

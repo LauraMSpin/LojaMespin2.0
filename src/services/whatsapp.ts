@@ -1,7 +1,7 @@
 import { STORE_CONFIG } from "../data/settings";
 import type { CartItemDetail, CustomerData, CustomOrderDetail, KitGroupDetail, Product, ProductVariant } from "../types";
 import { customizationEntries } from "./cart";
-import { customHasPending, customTotalCents, LABEL_FIELD_INFO, toCents } from "./customOrders";
+import { boxNoun, customHasPending, customTotalCents, LABEL_FIELD_INFO, toCents } from "./customOrders";
 import { formatCents, formatPrice } from "../utils/format";
 
 export function onlyDigits(value: string): string {
@@ -194,8 +194,8 @@ function customOrderLines(order: CustomOrderDetail, index: number, gift = false)
   const out: string[] = [`${index}. ${product.name}${gift ? " 🎁" : ""}`];
 
   if (product.kind === "box") {
-    out.push(`- Quantidade de caixas: ${line.units[0]?.quantity ?? 0}`);
-    out.push("- Itens da caixa:");
+    out.push(`- Quantidade de ${boxNoun(product, 2)}: ${line.units[0]?.quantity ?? 0}`);
+    out.push(`- Itens da ${boxNoun(product, 1)}:`);
     for (const item of order.boxItems) {
       const aroma = item.aroma ? ` (${item.aroma})` : "";
       const price = item.priceCents === null ? "valor a combinar" : formatCents(item.priceCents * item.quantity);
@@ -223,7 +223,7 @@ function customOrderLines(order: CustomOrderDetail, index: number, gift = false)
     return out;
   }
   const prefix = order.isFrom ? "a partir de " : "";
-  out.push(`Preço ${product.kind === "box" ? "da caixa" : "unitário"}: ${prefix}${formatCents(order.unitCents)}`);
+  out.push(`Preço ${product.kind === "box" ? `da ${boxNoun(product, 1)}` : "unitário"}: ${prefix}${formatCents(order.unitCents)}`);
   if (order.discountPercent > 0 && order.finalUnitCents !== null) {
     out.push(`Desconto: ${order.discountPercent}%`);
     out.push(`Preço unitário com desconto: ${formatCents(order.finalUnitCents)}`);

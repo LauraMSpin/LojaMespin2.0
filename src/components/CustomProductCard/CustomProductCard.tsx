@@ -1,5 +1,6 @@
 import { Check, Percent } from "lucide-react";
 import { useUI } from "../../context/UIContext";
+import { boxNoun } from "../../services/customOrders";
 import type { CustomProduct } from "../../types";
 import { formatCents } from "../../utils/format";
 import CardGallery from "../CardGallery/CardGallery";
@@ -11,14 +12,14 @@ const unitWord = (n: number) => (n === 1 ? "unidade" : "unidades");
 /** Texto da regra de quantidade mínima do produto. */
 export function minimumText(product: CustomProduct): string {
   const n = product.minimumQuantity;
-  if (product.kind === "box") return `Quantidade mínima: ${n} ${n === 1 ? "caixa" : "caixas"}.`;
+  if (product.kind === "box") return `Quantidade mínima: ${n} ${boxNoun(product, n)}.`;
   const scope = product.minimumScope === "perAroma" && product.options.aromas.length > 0 ? " por aroma" : "";
   return `Quantidade mínima: ${n} ${unitWord(n)}${scope}.`;
 }
 
 function customizationSummary(product: CustomProduct): string[] {
   const items: string[] = [];
-  if (product.kind === "box") items.push("Você escolhe os itens da caixa");
+  if (product.kind === "box") items.push(`Você escolhe os itens da ${boxNoun(product, 1)}`);
   if (product.options.aromas.length > 0) items.push("Escolha de aroma");
   if (product.options.labelFields.length > 0) items.push("Personalização de etiqueta");
   if (product.options.packaging) items.push("Embalagem personalizável");

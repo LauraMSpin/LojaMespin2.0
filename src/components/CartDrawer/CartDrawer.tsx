@@ -6,7 +6,7 @@ import { useUI } from "../../context/UIContext";
 import { useCart } from "../../hooks/useCart";
 import { useDialogBehavior } from "../../hooks/useDialogBehavior";
 import { customizationEntries } from "../../services/cart";
-import { LABEL_FIELD_INFO } from "../../services/customOrders";
+import { LABEL_FIELD_INFO, boxNoun } from "../../services/customOrders";
 import {
   buildOrderMessage,
   buildWhatsAppUrl,
@@ -137,7 +137,7 @@ function CustomLineRow({ order }: { order: CustomOrderDetail }) {
   const { product, line } = order;
   const qtyLabel =
     product.kind === "box"
-      ? `${order.totalQuantity} ${order.totalQuantity === 1 ? "caixa" : "caixas"}`
+      ? `${order.totalQuantity} ${boxNoun(product, order.totalQuantity)}`
       : `${order.totalQuantity} ${unitWord(order.totalQuantity)}`;
   return (
     <li className="cart-line">
@@ -200,7 +200,7 @@ function CustomReviewList({ orders }: { orders: CustomOrderDetail[] }) {
           <div>
             <strong>{order.product.name}</strong>
             <span>
-              {order.totalQuantity} {order.product.kind === "box" ? (order.totalQuantity === 1 ? "caixa" : "caixas") : unitWord(order.totalQuantity)}
+              {order.totalQuantity} {order.product.kind === "box" ? boxNoun(order.product, order.totalQuantity) : unitWord(order.totalQuantity)}
             </span>
             {customDescription(order).map((text) => (
               <span key={text}>{text}</span>

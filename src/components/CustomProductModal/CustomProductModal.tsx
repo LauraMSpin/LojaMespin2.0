@@ -8,9 +8,11 @@ import {
   LABEL_FIELD_INFO,
   TEXT_LIMITS,
   activeTier,
+  boxNoun,
   computeCustomOrder,
   createCustomLine,
   getBoxSources,
+  groupBoxSources,
   validateCustomLine
 } from "../../services/customOrders";
 import type { BoxItem, CustomLabel, CustomLabelField, CustomProduct, CustomLine } from "../../types";
@@ -53,6 +55,11 @@ function CustomDialog({
   const hasAromas = aromas.length > 0;
   const perAroma = product.minimumScope === "perAroma";
   const sources = useMemo(() => (isBox ? getBoxSources() : []), [isBox]);
+  const boxGroups = useMemo(() => (isBox ? groupBoxSources(product, sources) : []), [isBox, product, sources]);
+  const allowedSources = useMemo(() => boxGroups.flatMap((g) => g.sources), [boxGroups]);
+  const nounOne = boxNoun(product, 1);
+  const nounMany = boxNoun(product, 2);
+  const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const variants = product.variants ?? [];
   const hasSizes = variants.length > 0 && !isBox;
   const sizeKey = (aroma: string | null, variantId: string | null) => `${aroma ?? ""}|${variantId ?? ""}`;
@@ -90,7 +97,7 @@ function CustomDialog({
         ? aromas.filter((a) => (aromaQty[a] ?? 0) > 0).map((a) => ({ aroma: a, quantity: aromaQty[a] }))
         : [{ aroma: null, quantity: singleQty }];
     const boxItems: BoxItem[] = isBox
-      ? sources
+      ? allowedSources
           .filter((s) => (boxSel[`${s.source}:${s.refId}`]?.quantity ?? 0) > 0)
           .map((s) => {
             const sel = boxSel[`${s.source}:${s.refId}`];
@@ -107,10 +114,10 @@ function CustomDialog({
       notes,
       boxItems
     });
-  }, [aromaQty, singleQty, label, hasSizes, variants, sizeRows, packaging, hasReference, notes, boxSel, sources, aromas, hasAromas, isBox, product.id, editLine?.key]);
+  }, [aromaQty, singleQty, label, hasSizes, variants, sizeRows, packaging, hasReference, notes, boxSel, allowedSources, aromas, hasAromas, isBox, product.id, editLine?.key]);
 
   const detail = useMemo(() => computeCustomOrder(draft, product, sources), [draft, product, sources]);
-  const errors = useMemo(() => validateCustomLine(draft, product), [draft, product]);
+  const errors = useMemo(() => validateCustomLine(draft, product, sources), [draft, product, sources]);
   const tier = activeTier(product, detail.totalQuantity);
   const unavailable = !product.available;
   const canAdd = !unavailable && errors.length === 0;
@@ -208,9 +215,9 @@ function CustomDialog({
               {isBox ? (
                 <>
                   <div className="pmodal__qty">
-                    <span>Quantidade de caixas</span>
+                    <span>Quantidade de {nounMany}</span>
                     <QuantityStepper
-                      label="Quantidade de caixas"
+                      label={`Quantidade de ${nounMany}`}
                       min={min}
                       max={max}
                       step={product.quantityStep}
@@ -219,46 +226,64 @@ function CustomDialog({
                       onChange={setSingleQty}
                     />
                   </div>
-                  <fieldset className="pmodal__aromas">
-                    <legend>Itens da caixa (por caixa)</legend>
-                    <ul>
-                      {sources.map((s) => {
-                        const key = `${s.source}:${s.refId}`;
-                        const sel = boxSel[key] ?? { aroma: null, quantity: 0 };
-                        return (
-                          <li key={key} className={sel.quantity > 0 ? "is-selected" : ""}>
-                            <span className="cmodal__item-name">
-                              {s.name}
-                              <small>{s.priceCents === null ? "valor a combinar" : formatCents(s.priceCents)}</small>
-                            </span>
-                            {s.aromas.length > 0 && sel.quantity > 0 && (
-                              <select
-                                aria-label={`Aroma de ${s.name}`}
-                                value={sel.aroma ?? ""}
-                                onChange={(e) =>
-                                  setBoxSel((b) => ({ ...b, [key]: { ...sel, aroma: e.target.value || null } }))
-                                }
-                              >
-                                <option value="">Aroma a combinar</option>
-                                {s.aromas.map((a) => (
-                                  <option key={a} value={a}>
-                                    {a}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                            <QuantityStepper
-                              size="sm"
-                              label={s.name}
-                              max={99}
-                              value={sel.quantity}
-                              onChange={(v) => setBoxSel((b) => ({ ...b, [key]: { ...sel, quantity: v } }))}
-                            />
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </fieldset>
+                  {boxGroups.map(({ group, sources: list }) => {
+                    const groupQty = list.reduce((sum, s) => sum + (boxSel[`${s.source}:${s.refId}`]?.quantity ?? 0), 0);
+                    const limits = [
+                      group?.min ? `mín. ${group.min}` : "",
+                      group?.max !== undefined ? `até ${group.max}` : ""
+                    ].filter(Boolean);
+                    return (
+                      <fieldset key={group?.id ?? "all"} className="pmodal__aromas">
+                        <legend>
+                          {group ? group.title : `Itens da ${nounOne}`} (por {nounOne}
+                          {limits.length > 0 ? `, ${limits.join(", ")}` : ""})
+                        </legend>
+                        {list.length === 0 ? (
+                          <p className="pmodal__notice">Nenhum item disponível no momento.</p>
+                        ) : (
+                          <ul>
+                            {list.map((s) => {
+                              const key = `${s.source}:${s.refId}`;
+                              const sel = boxSel[key] ?? { aroma: null, quantity: 0 };
+                              const itemMax =
+                                group?.max !== undefined ? Math.max(0, group.max - (groupQty - sel.quantity)) : 99;
+                              return (
+                                <li key={key} className={sel.quantity > 0 ? "is-selected" : ""}>
+                                  <span className="cmodal__item-name">
+                                    {s.name}
+                                    <small>{s.priceCents === null ? "valor a combinar" : formatCents(s.priceCents)}</small>
+                                  </span>
+                                  {s.aromas.length > 0 && sel.quantity > 0 && (
+                                    <select
+                                      aria-label={`Aroma de ${s.name}`}
+                                      value={sel.aroma ?? ""}
+                                      onChange={(e) =>
+                                        setBoxSel((b) => ({ ...b, [key]: { ...sel, aroma: e.target.value || null } }))
+                                      }
+                                    >
+                                      <option value="">Aroma a combinar</option>
+                                      {s.aromas.map((a) => (
+                                        <option key={a} value={a}>
+                                          {a}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                  <QuantityStepper
+                                    size="sm"
+                                    label={s.name}
+                                    max={itemMax}
+                                    value={sel.quantity}
+                                    onChange={(v) => setBoxSel((b) => ({ ...b, [key]: { ...sel, quantity: v } }))}
+                                  />
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </fieldset>
+                    );
+                  })}
                 </>
               ) : hasSizes ? (
                 <fieldset className="pmodal__aromas pmodal__aromas--sizes">
@@ -338,7 +363,7 @@ function CustomDialog({
                     const value = label[field] ?? "";
                     return (
                       <label key={field}>
-                        <span>{isBox && field === "message" ? "Mensagem para a caixa" : info.label} (opcional)</span>
+                        <span>{isBox && field === "message" ? `Mensagem para a ${nounOne}` : info.label} (opcional)</span>
                         {info.multiline ? (
                           <textarea
                             rows={2}
@@ -404,10 +429,10 @@ function CustomDialog({
                 <h3>Resumo da encomenda</h3>
                 <dl>
                   <div>
-                    <dt>{isBox ? "Caixas" : "Quantidade"}</dt>
+                    <dt>{isBox ? capitalize(nounMany) : "Quantidade"}</dt>
                     <dd>
                       {detail.totalQuantity}{" "}
-                      {isBox ? (detail.totalQuantity === 1 ? "caixa" : "caixas") : unitWord(detail.totalQuantity)}
+                      {isBox ? boxNoun(product, detail.totalQuantity) : unitWord(detail.totalQuantity)}
                     </dd>
                   </div>
                   {detail.unitCents === null ? (
@@ -418,7 +443,7 @@ function CustomDialog({
                   ) : (
                     <>
                       <div>
-                        <dt>{isBox ? "Valor da caixa" : "Preço unitário"}</dt>
+                        <dt>{isBox ? `Valor da ${nounOne}` : "Preço unitário"}</dt>
                         <dd>
                           {prefix}
                           {formatCents(detail.unitCents)}
