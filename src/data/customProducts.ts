@@ -168,7 +168,7 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     kind: "box",
     boxNoun: { singular: "bandeja", plural: "bandejas" },
     // Natal: produtos do catálogo com selo "Natal" (isChristmas: true), exceto kits.
-    // Acessórios: cadastre o fósforo e o abafador em products.ts com estes ids.
+    // Acessórios: fósforo e abafador cadastrados em products.ts com estes ids.
     boxGroups: [
       { id: "natal", title: "Itens de Natal", match: { christmas: true }, min: 1, max: 2 },
       { id: "acessorios", title: "Fósforo e abafador", match: { productIds: ["fosforo", "abafador"] }, min: 1 }

@@ -167,13 +167,7 @@ describe("caixa personalizada", () => {
 });
 
 describe("bandeja de natal", () => {
-  const base = { description: "", image: "", aromas: [], available: true, featured: false, isChristmas: false, sortOrder: 99 };
-  const catalog: Product[] = [
-    ...PRODUCTS,
-    { ...base, id: "fosforo", name: "Fósforo", category: "velas", price: 10 },
-    { ...base, id: "abafador", name: "Abafador", category: "velas", price: 25 }
-  ];
-  const sources = getBoxSources(catalog);
+  const sources = getBoxSources(PRODUCTS);
   const bandeja: CustomProduct = {
     ...(CUSTOM_PRODUCTS.find((p) => p.id === "bandeja-natal-personalizada") as CustomProduct),
     basePrice: 20
@@ -197,7 +191,7 @@ describe("bandeja de natal", () => {
   it("aceita até 2 itens de Natal com fósforo e/ou abafador", () => {
     const ok = line([{ refId: natal[0].refId, quantity: 2 }, { refId: "fosforo", quantity: 1 }, { refId: "abafador", quantity: 1 }]);
     expect(validateCustomLine(ok, bandeja, sources)).toEqual([]);
-    expect(computeCustomOrder(ok, bandeja, sources).unitCents).toBe(2000 + 2 * natal[0].priceCents! + 1000 + 2500);
+    expect(computeCustomOrder(ok, bandeja, sources).unitCents).toBe(2000 + 2 * natal[0].priceCents! + 1200 + 3200);
   });
 
   it("recusa mais de 2 itens de Natal e exige acessório", () => {
@@ -214,7 +208,7 @@ describe("bandeja de natal", () => {
   });
 
   it("sem fósforo/abafador cadastrados, não exige acessório", () => {
-    const only = getBoxSources(PRODUCTS);
+    const only = getBoxSources(PRODUCTS.filter((p) => p.category !== "acessorios"));
     expect(validateCustomLine(line([{ refId: natal[0].refId, quantity: 1 }]), bandeja, only)).toEqual([]);
   });
 });

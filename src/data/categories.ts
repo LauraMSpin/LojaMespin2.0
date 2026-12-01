@@ -6,6 +6,7 @@ export const CATEGORIES: Category[] = [
   { id: "saches", name: "Sachês", label: "Sachê", icon: "sachet" },
   { id: "wax-melts", name: "Wax Melts", label: "Wax Melt", icon: "wax" },
   { id: "refil", name: "Refil", label: "Refil", icon: "refill" },
+  { id: "acessorios", name: "Acessórios", label: "Acessório", icon: "accessory" },
   { id: "kits", name: "Kits e Presentes", label: "Kit", icon: "gift" }
 ];
 

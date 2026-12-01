@@ -4,6 +4,7 @@ export type CategoryId =
   | "saches"
   | "wax-melts"
   | "refil"
+  | "acessorios"
   | "kits";
 
 export type CustomizationField = "labelName" | "giftMessage" | "notes";

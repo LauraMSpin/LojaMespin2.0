@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Bell,
   Flame,
   Flower2,
   Gift,
@@ -29,6 +30,7 @@ const MAP: Record<string, ComponentType<LucideProps>> = {
   spray: SprayCan,
   sachet: ShoppingBag,
   refill: Recycle,
+  accessory: Bell,
   incense: Wind,
   gift: Gift,
   natal: TreePine,

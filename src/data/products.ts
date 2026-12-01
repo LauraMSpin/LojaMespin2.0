@@ -260,5 +260,31 @@ export const PRODUCTS: Product[] = [
     featured: false,
     isChristmas: false,
     sortOrder: 15
+  },
+  {
+    id: "fosforo",
+    name: "Fósforo",
+    category: "acessorios",
+    description: "Fósforos para acender suas velas.",
+    price: 12,
+    image: "assets/products/produto-018.jpg",
+    aromas: [],
+    available: true,
+    featured: false,
+    isChristmas: false,
+    sortOrder: 16
+  },
+  {
+    id: "abafador",
+    name: "Abafador",
+    category: "acessorios",
+    description: "Abafador para apagar a chama da vela sem fumaça.",
+    price: 32,
+    aromas: [],
+    available: true,
+    image: "assets/products/produto-019.jpg",
+    featured: false,
+    isChristmas: false,
+    sortOrder: 17
   }
 ];
