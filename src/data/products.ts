@@ -217,6 +217,21 @@ export const PRODUCTS: Product[] = [
     sortOrder: 12
   },
   {
+    id: "vela-festiva",
+    name: "Vela Festiva",
+    category: "velas",
+    description: "Vela natalina com aroma de Casca de Laranja.",
+    price: 92,
+    image: "assets/products/produto-015.jpg",
+    // Aroma fixo: lista com um único aroma.
+    aromas: ["Casca de Laranja"],
+    available: true,
+    featured: false,
+    isChristmas: true,
+    badge: "Natal",
+    sortOrder: 13
+  },
+  {
     id: "difusor-elétrico",
     name: "Difusor Elétrico",
     category: "difusores",
