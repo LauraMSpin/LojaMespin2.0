@@ -161,7 +161,6 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     sortOrder: 6
   },
   {
-    // PENDENTE: fotos.
     id: "bandeja-natal-personalizada",
     name: "Bandeja de Natal Personalizada",
     description:
@@ -181,6 +180,7 @@ export const CUSTOM_PRODUCTS: CustomProduct[] = [
     basePrice: 20,
     priceFrom: true,
     discountTiers: [],
+    image: "assets/personalizados/bandeja.jpg",
     options: {
       aromas: [],
       labelFields: ["message"],
